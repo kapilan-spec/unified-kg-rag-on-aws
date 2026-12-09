@@ -120,11 +120,13 @@ def test_built_in_kinds_are_registered() -> None:
     assert registered_kinds(ProviderRole.RERANK) == ["bedrock", "cross_encoder", "none"]
     assert registered_kinds(ProviderRole.GRAPH_INDEXER) == [
         "gremlin",
+        "hydradb",
         "neptune",
         "sqlite",
     ]
     assert registered_kinds(ProviderRole.GRAPH_RETRIEVER) == [
         "gremlin",
+        "hydradb",
         "neptune",
         "sqlite",
     ]

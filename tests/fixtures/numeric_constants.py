@@ -62,6 +62,11 @@ ALLOWED: dict[str, str] = {
         "adapters/local/search_engine/engine.py:_DEFAULT_TRACK_TOTAL_HITS",
         "adapters/local/search_engine/engine.py:_BATCH",
         "adapters/local/sqlite_graph.py:BATCH_SIZE",
+        # HydraDB rejects a batch above 1024 rows.
+        "adapters/local/hydradb.py:BATCH_SIZE",
+        # High bit cleared so a hash is a non-negative integer, the id
+        # space HydraDB accepts.
+        "adapters/local/hydradb.py:_ID_MASK",
         "adapters/storage/filter_schema.py:DEFAULT_MAX_TERMS_COUNT",
         "adapters/storage/filter_schema.py:DEFAULT_MAX_RESULT_WINDOW",
         "adapters/storage/neptune_indexer.py:_SET_VALUES_PER_REQUEST",

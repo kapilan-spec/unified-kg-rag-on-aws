@@ -40,6 +40,7 @@ CROSS_ENCODER = "cross_encoder"
 NO_RERANK = "none"
 NEPTUNE = "neptune"
 GREMLIN = "gremlin"
+HYDRADB = "hydradb"
 OPENSEARCH = "opensearch"
 DYNAMODB = "dynamodb"
 SQLITE = "sqlite"
@@ -183,7 +184,9 @@ class GraphProviderConfig(ConfigSection):
         description=(
             "Graph store: neptune | gremlin (a TinkerPop Gremlin Server through "
             "the same adapter, configured by aws.neptune with use_iam: false) | "
-            "sqlite (an embedded single-host graph in providers.graph.sqlite_path)."
+            "sqlite (an embedded single-host graph in providers.graph.sqlite_path) | "
+            "hydradb (a HydraDB server over Bolt; providers.graph.hydradb_uri and "
+            "the hydradb extra)."
         ),
     )
     sqlite_path: str = Field(
@@ -192,6 +195,37 @@ class GraphProviderConfig(ConfigSection):
         description="SQLite database file when kind is sqlite (created on first "
         "use). A relative path is resolved against the config file's directory "
         "(the working directory without a config file).",
+    )
+    hydradb_uri: str | None = Field(
+        default=None,
+        description=(
+            "Bolt URI of the HydraDB server when kind is hydradb, for example "
+            "bolt://127.0.0.1:7687. Needs the hydradb extra (the neo4j driver). "
+            "HydraDB speaks Bolt and its own OpenCypher subset."
+        ),
+    )
+    hydradb_user: str = Field(
+        default="neo4j",
+        min_length=1,
+        description=(
+            "Bolt username when kind is hydradb. HydraDB accepts any non-empty "
+            "username; hydradb_token is the password."
+        ),
+    )
+    hydradb_token: SecretStr | None = Field(
+        default=None,
+        description=(
+            "Bolt password when kind is hydradb (the server's auth token, "
+            "masked in logs). Null sends an empty password."
+        ),
+    )
+    hydradb_graph: str = Field(
+        default="default",
+        min_length=1,
+        description=(
+            "HydraDB graph id when kind is hydradb, sent as the Bolt database "
+            "name. The server's GRAPH_ID (default 'default')."
+        ),
     )
 
 

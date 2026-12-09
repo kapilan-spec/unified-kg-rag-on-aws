@@ -92,6 +92,8 @@ def test_missing_endpoints_error_names_config_key_and_env_var() -> None:
     [
         (ProviderRole.GRAPH_RETRIEVER, "neptune", "aws.neptune.endpoint"),
         (ProviderRole.GRAPH_RETRIEVER, "gremlin", "aws.neptune.endpoint"),
+        (ProviderRole.GRAPH_RETRIEVER, "hydradb", "providers.graph.hydradb_uri"),
+        (ProviderRole.GRAPH_INDEXER, "hydradb", "providers.graph.hydradb_uri"),
         (ProviderRole.VECTOR_RETRIEVER, "opensearch", "aws.opensearch.endpoint"),
     ],
 )

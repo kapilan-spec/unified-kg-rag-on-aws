@@ -41,6 +41,7 @@ from unified_kg_rag.domain.models.provider_config import (
     CROSS_ENCODER,
     DYNAMODB,
     GREMLIN,
+    HYDRADB,
     NEPTUNE,
     NO_RERANK,
     OLLAMA,
@@ -478,6 +479,46 @@ def _sqlite_graph_retriever(providers: Providers) -> BaseGraphRAGRetriever:
     )
 
     return SQLiteGraphRetriever(config=providers.config)
+
+
+# HydraDB is its own kind: it speaks Bolt and a Cypher subset, not Gremlin.
+# The endpoint is declared on both roles so a missing URI is refused at
+# start-up the way a missing Neptune endpoint is, including a run that writes
+# no graph and only clears (NullGraphIndexer looks the endpoint up on the
+# retriever role).
+_HYDRADB_ENDPOINT = (
+    "providers.graph.hydradb_uri",
+    "UKR__PROVIDERS__GRAPH__HYDRADB_URI",
+)
+_HYDRADB_DRIVER = ("neo4j", extra_hint("hydradb"))
+
+
+@register_provider(
+    ProviderRole.GRAPH_INDEXER,
+    HYDRADB,
+    endpoint=_HYDRADB_ENDPOINT,
+    requires=_HYDRADB_DRIVER,
+)
+def _hydradb_graph_indexer(providers: Providers) -> GraphIndexer:
+    from unified_kg_rag.adapters.storage.hydradb_graph_indexer import (
+        HydraDBGraphIndexer,
+    )
+
+    return HydraDBGraphIndexer(providers.config)
+
+
+@register_provider(
+    ProviderRole.GRAPH_RETRIEVER,
+    HYDRADB,
+    endpoint=_HYDRADB_ENDPOINT,
+    requires=_HYDRADB_DRIVER,
+)
+def _hydradb_graph_retriever(providers: Providers) -> BaseGraphRAGRetriever:
+    from unified_kg_rag.adapters.retrievers.hydradb_graph_retriever import (
+        HydraDBGraphRetriever,
+    )
+
+    return HydraDBGraphRetriever(config=providers.config)
 
 
 @register_provider(ProviderRole.VECTOR_INDEXER, OPENSEARCH)

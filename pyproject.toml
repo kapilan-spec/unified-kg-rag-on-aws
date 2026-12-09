@@ -215,6 +215,13 @@ local = [
 cross-encoder = [
     "sentence-transformers>=5.1.0",
 ]
+# Optional: a HydraDB graph store (`providers.graph.kind: hydradb`). The core
+# package imports none of it; the client loads the neo4j Bolt driver only when
+# that kind is selected, and fails fast naming this extra when it is missing.
+# HydraDB is a server the driver talks to. Nothing from it is vendored.
+hydradb = [
+    "neo4j>=5.12",
+]
 
 [project.urls]
 Homepage = "https://github.com/awslabs/unified-kg-rag-on-aws"

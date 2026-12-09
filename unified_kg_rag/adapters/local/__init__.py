@@ -9,6 +9,8 @@
 - ``search_engine``: an embedded vector/lexical store on SQLite that answers
   the OpenSearch queries of ``OpenSearchIndexer`` and ``OpenSearchRetriever``.
 - ``sqlite_graph``: the knowledge-graph store on SQLite.
+- ``hydradb``: the Bolt client of a HydraDB graph server (``providers.graph.kind:
+  hydradb``; the ``neo4j`` driver comes from the ``hydradb`` extra).
 - ``sqlite_util``: the SQLite connection and transaction plumbing the
   embedded stores share.
 

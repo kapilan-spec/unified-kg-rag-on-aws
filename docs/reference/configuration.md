@@ -111,8 +111,12 @@ Graph store
 
 | Key | Type | Default | Evidence | Description |
 |---|---|---|---|---|
-| `kind` | string (min length 1) | `"neptune"` |  | Graph store: neptune \| gremlin (a TinkerPop Gremlin Server through the same adapter, configured by aws.neptune with use_iam: false) \| sqlite (an embedded single-host graph in providers.graph.sqlite_path). |
+| `kind` | string (min length 1) | `"neptune"` |  | Graph store: neptune \| gremlin (a TinkerPop Gremlin Server through the same adapter, configured by aws.neptune with use_iam: false) \| sqlite (an embedded single-host graph in providers.graph.sqlite_path) \| hydradb (a HydraDB server over Bolt; providers.graph.hydradb_uri and the hydradb extra). |
 | `sqlite_path` | string (min length 1) | `".unified-kg-rag/graph.sqlite3"` |  | SQLite database file when kind is sqlite (created on first use). A relative path is resolved against the config file's directory (the working directory without a config file). |
+| `hydradb_uri` | string \| null | `null` |  | Bolt URI of the HydraDB server when kind is hydradb, for example bolt://127.0.0.1:7687. Needs the hydradb extra (the neo4j driver). HydraDB speaks Bolt and its own OpenCypher subset. |
+| `hydradb_user` | string (min length 1) | `"neo4j"` |  | Bolt username when kind is hydradb. HydraDB accepts any non-empty username; hydradb_token is the password. |
+| `hydradb_token` | secret string \| null | `null` |  | Bolt password when kind is hydradb (the server's auth token, masked in logs). Null sends an empty password. |
+| `hydradb_graph` | string (min length 1) | `"default"` |  | HydraDB graph id when kind is hydradb, sent as the Bolt database name. The server's GRAPH_ID (default 'default'). |
 
 ### `providers.vector`
 
