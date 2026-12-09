@@ -5,5 +5,5 @@
 Nothing is re-exported, so loading one retriever (the SQLite one in local
 mode) does not load the others' store clients. Import a retriever from its
 module (``graph_expansion``, ``neptune_retriever``, ``opensearch_retriever``,
-``sqlite_graph_retriever``).
+``sqlite_graph_retriever``, ``hydradb_graph_retriever``).
 """

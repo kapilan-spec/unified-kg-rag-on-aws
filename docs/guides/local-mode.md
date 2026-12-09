@@ -21,7 +21,7 @@ mixed, for example local stores with Bedrock models:
 | Language models | `llm`: `bedrock` \| `openai_compatible` \| `ollama` | `ollama`, `qwen2.5:7b-instruct` at `http://localhost:11434` |
 | Embeddings | `embedding`: `bedrock` \| `openai_compatible` \| `ollama` | `ollama`, `bge-m3` (1024 dimensions) |
 | Reranking | `rerank`: `bedrock` \| `cross_encoder` \| `none` | `cross_encoder`, `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
-| Graph store | `graph`: `neptune` \| `gremlin` \| `sqlite` | `sqlite` at `providers.graph.sqlite_path` (default `.unified-kg-rag/graph.sqlite3`) |
+| Graph store | `graph`: `neptune` \| `gremlin` \| `sqlite` \| `hydradb` | `sqlite` at `providers.graph.sqlite_path` (default `.unified-kg-rag/graph.sqlite3`) |
 | Vector/lexical store | `vector`: `opensearch` \| `sqlite` | `sqlite` at `providers.vector.sqlite_path` (default `.unified-kg-rag/vector.sqlite3`) |
 | Doc-status registry | `doc_status`: `dynamodb` \| `sqlite` | `sqlite` at `providers.doc_status.sqlite_path` (default `.unified-kg-rag/doc-status.sqlite3`), on (`enabled: true`) |
 
@@ -212,6 +212,62 @@ Differences from Neptune:
   16 MiB stack (`-Xss16m`).
 - The stores have no authentication or TLS; the compose file binds them to
   `127.0.0.1` and drops all Linux capabilities.
+
+## HydraDB
+
+`providers.graph.kind: hydradb` keeps the graph in a
+[HydraDB](https://github.com/hydra-db/hydradb) server instead of the embedded
+SQLite file or a Gremlin Server. Ingestion and graph expansion use the same
+ports as the other graph kinds. Install the Bolt driver with the `hydradb`
+extra (`uv sync --inexact --extra hydradb`). `providers.graph.hydradb_uri` is
+the Bolt URI (`bolt://127.0.0.1:7687`). `hydradb_user` is any non-empty name
+(default `neo4j`), `hydradb_token` is the server token and is sent as the
+password, and `hydradb_graph` is the graph id (default `default`), sent as the
+Bolt database.
+
+HydraDB speaks Bolt and a subset of OpenCypher. It is not a stand-in for
+Neptune or for Neo4j. This kind does not answer structured graph queries, so
+the `structured` strategy fails before any model call. Each statement commits
+on its own (HydraDB has no Bolt transactions): a crash between statements can
+leave a partial write, a retry writes the same merge again, and the next full
+build drops what that build did not write. Vertex and edge properties are one
+JSON value, because the server stores only scalar properties.
+
+A single plaintext node, from the HydraDB README. The token below is that
+recipe's local development token; use a different one anywhere the port is
+reachable:
+
+```bash
+mkdir -p .hydradb/store
+printf '%s\n' 'local-development-token-32-bytes' > .hydradb/auth-token
+chmod 600 .hydradb/auth-token
+
+docker run -d --name hydradb \
+  -p 127.0.0.1:7687:7687 -p 127.0.0.1:8443:8443 -p 127.0.0.1:9090:9090 \
+  -v "$PWD/.hydradb/store:/data" \
+  -v "$PWD/.hydradb/auth-token:/run/secrets/auth-token:ro" \
+  -e CLOUD_PROVIDER=local -e LOCAL_PATH=/data \
+  -e GRAPH_NAMESPACE=default -e GRAPH_ID=default \
+  -e GRAPH_CELL_ID=cell-0 -e GRAPH_CELLS=cell-0 -e GRAPH_NODE_ID=node-0 \
+  -e GRAPH_ADVERTISED_BOLT_ADDR=127.0.0.1:7687 \
+  -e GRAPH_BOLT_NODE_ADDRESSES=node-0=127.0.0.1:7687 \
+  -e GRAPH_AUTH_TOKEN_FILE=/run/secrets/auth-token -e GRAPH_ALLOW_PLAINTEXT=true \
+  ghcr.io/hydra-db/hydradb:latest
+
+curl -fsS http://127.0.0.1:9090/readyz && echo READY
+```
+
+On Linux the container runs as uid 10001, so `chown` the store directory and
+the token file to that user before `docker run`, or the node exits with
+permission denied. Then:
+
+```yaml
+providers:
+  graph:
+    kind: hydradb
+    hydradb_uri: bolt://127.0.0.1:7687
+    hydradb_token: local-development-token-32-bytes
+```
 
 ## Local stores with Bedrock models
 

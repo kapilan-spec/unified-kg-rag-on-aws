@@ -27,7 +27,7 @@ backend: "aws"
 #   rerank:
 #     kind: "bedrock"  # bedrock | cross_encoder | none
 #   graph:
-#     kind: "neptune"  # neptune | gremlin | sqlite (embedded, no server)
+#     kind: "neptune"  # neptune | gremlin | sqlite (embedded, no server) | hydradb
 #   vector:
 #     kind: "opensearch"  # opensearch | sqlite (embedded, no server)
 #   doc_status:

@@ -51,6 +51,13 @@ From 0.4.0.
 
 ### Added
 
+- `providers.graph.kind: hydradb` stores the graph in a HydraDB server, beside
+  Neptune, a Gremlin Server and the embedded SQLite graph. The same indexer and
+  graph-expansion retriever apply. The optional `hydradb` extra installs the
+  Bolt driver (`neo4j`). Set `providers.graph.hydradb_uri` (for example
+  `bolt://127.0.0.1:7687`); `hydradb_user` is any non-empty name, `hydradb_token`
+  is the server token, and `hydradb_graph` is the graph id. The `structured`
+  strategy is not available on this kind. Each statement is auto-commit.
 - Python 3.13 is supported: `requires-python` is `>=3.11.5, <3.14` and the package carries the 3.13 classifier. CI
   runs the suite on 3.13 as a required check (`newest-python`, which replaces the non-blocking `python-3-13` early
   warning that lifted the cap in its own checkout), and the optional-parser and licence checks on 3.13 too. The lock
